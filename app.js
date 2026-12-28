@@ -132,7 +132,7 @@ let tab='jadwal';try{tab=sessionStorage.getItem('jadwal-tab')||'jadwal'}catch(e)
 function setTab(t,anim){const prev=tab;tab=t;try{sessionStorage.setItem('jadwal-tab',t)}catch(e){}document.body.dataset.tab=t;
  const bar=document.getElementById('tabbar'),bs=[...bar.querySelectorAll('[role=tab]')],k=bs.findIndex(b=>b.dataset.t==t);
  bs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t==t)));bar.style.setProperty('--ti',k);
- if(anim&&prev!=t&&!RM()){const O=['jadwal','rekap','kontak'],el=t=='jadwal'?g:document.getElementById(t=='rekap'?'pRekap':'pKontak');el.classList.remove('vin-r','vin-l');void el.offsetWidth;el.classList.add(O.indexOf(t)>O.indexOf(prev)?'vin-r':'vin-l');scrollTo({top:0,behavior:'smooth'})}
+ if(anim&&prev!=t&&!RM()){const O=['jadwal','rekap','kontak'],el=t=='jadwal'?g:document.getElementById(t=='rekap'?'pRekap':'pKontak');el.classList.remove('vin-r','vin-l');void el.offsetWidth;el.classList.add(O.indexOf(t)>O.indexOf(prev)?'vin-r':'vin-l');if(scrollY>0)scrollTo({top:0,behavior:'instant'})}
  if(t=='jadwal')requestAnimationFrame(thumbs);fitMo()}
 document.getElementById('tabbar').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t,1)});
 const HL=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];

@@ -382,3 +382,10 @@ body.fit :is(#now,#info,#sync){display:none!important}
 /* Bulanan: sembunyikan garis scrollbar bawaan */
 .mp,.mo{scrollbar-width:none}
 .mp::-webkit-scrollbar,.mo::-webkit-scrollbar{display:none}
+/* Tab bar bawah HP: diposisikan tanpa transform, punya lapisan sendiri, tidak ikut bergeser saat pindah tab */
+@media(max-width:699px){
+ .tabbar{left:0;right:0;margin:0 auto;transform:none;will-change:auto;contain:layout paint;backface-visibility:hidden}
+ .tabbar button:active{transform:none}
+ .tabbar button:active svg{transform:scale(.9)}
+ .tabbar svg{transition:transform .15s}
+}
