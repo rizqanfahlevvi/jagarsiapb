@@ -398,3 +398,11 @@ body.fit :is(#now,#info,#sync){display:none!important}
  body.fit main{overflow:hidden}
  .tabbar{transition:none;animation:none}
 }
+/* Tombol dan lembar unduh jadwal (Mingguan/Bulanan) */
+.dlb{flex:none;width:48px;height:48px;border-radius:24px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px #0001;transition:transform .15s}
+.dlb[hidden]{display:none}.dlb:active{transform:scale(.92)}
+.dlb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.frow .dlb{margin-left:0}
+.dls{margin:-6px 4px 12px;color:var(--sec);font-size:14px;font-weight:500}
+.dlm{margin:4px 4px 0;min-height:20px;color:var(--sec);font-size:14px;text-align:center}
+#dlSheet .so:disabled{opacity:.5;cursor:default}
