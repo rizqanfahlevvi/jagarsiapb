@@ -178,8 +178,10 @@ function render(){
   html=`<div class="wnav"><button type="button" id="wp" aria-label="Minggu sebelumnya">‹</button><span id="wl"></span><button type="button" id="wn" aria-label="Minggu berikutnya">›</button></div><div class="wks" id="wks">${weeks.map(card).join('')}</div>`;
  }else if(port.matches){
   const sh=n=>nm(n).replace(/^dr\.\s*/,'');
-  const head=D.map((p,r)=>`<th data-r="${r}" class="pn">${esc(sh(p.n))}</th>`).join('');
-  const body=Array.from({length:days},(_,k)=>{const d=k+1;return `<tr id="m${d}" class="${wd(d)==6?'sun':''} ${d==today?'tdr':''}"><th class="dc"><b>${d}</b>${H[wd(d)]}</th>${D.map((p,r)=>`<td data-r="${r}">${chip(p.s[k])}</td>`).join('')}</tr>`}).join('');
+  // Nama singkat (awalan unik, min. 3 huruf) dipakai saat layar sempit; nama lengkap ada di kartu sel
+  const full=D.map(p=>sh(p.n)),abbr=full.map((n,i)=>{for(let L=3;L<=n.length;L++){const a=n.slice(0,L);if(full.every((m,j)=>j==i||!m.toLowerCase().startsWith(a.toLowerCase())))return a}return n});
+  const head=D.map((p,r)=>`<th data-r="${r}" class="pn" title="${esc(nm(p.n))}"><span class="fn">${esc(full[r])}</span><span class="ab">${esc(abbr[r])}</span></th>`).join('');
+  const body=Array.from({length:days},(_,k)=>{const d=k+1;return `<tr id="m${d}" class="${wd(d)==6?'sun':wd(d)==5?'sat':''} ${d==today?'tdr':''}"><th class="dc"><b>${d}</b>${H[wd(d)]}</th>${D.map((p,r)=>`<td data-r="${r}">${chip(p.s[k])}</td>`).join('')}</tr>`}).join('');
   html=`<div class="card mp"><table><colgroup><col style="width:64px">${'<col>'.repeat(D.length)}</colgroup><thead><tr><th class="dc"></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
  }else{
   const head=Array.from({length:days},(_,i)=>{const d=i+1;return `<th class="${wd(d)==6?'sun':''} ${d==today?'now':''}" id="m${d}">${H[wd(d)]}<b>${d}</b></th>`}).join('');
@@ -245,6 +247,29 @@ const mSet=o=>{sg.classList.toggle('open',o);const b=document.getElementById('mB
 document.addEventListener('click',e=>{if(sg.classList.contains('open')&&!sg.contains(e.target))mSet(false)});
 sg.addEventListener('keydown',e=>{if(e.key=='Escape'&&sg.classList.contains('open')){mSet(false);document.getElementById('mBtn').focus()}});
 sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='mBtn'){mSet(!sg.classList.contains('open'));return}if(!b.dataset.k||b.dataset.k==cur){mSet(false);return}sg.classList.remove('open');window.__vin=b.dataset.k>cur?'vin-r':'vin-l';cur=b.dataset.k;render();const n=document.getElementById('mBtn');if(n&&!RM())n.classList.add('pop')});
+// Bulanan: ketuk sel berisi shift untuk melihat tanggal, dokter, jam shift dan tombol Telepon/WhatsApp
+const cpw=document.createElement('div');cpw.className='cpw';cpw.hidden=true;cpw.innerHTML='<div class="cpb"></div><div class="cp" role="dialog" aria-modal="false" aria-label="Detail shift" tabindex="-1"></div>';document.body.append(cpw);
+const cpEl=cpw.querySelector('.cp');let cpFrom=null;
+function cpClose(){if(cpw.hidden)return;cpw.hidden=true;cpw.classList.remove('wide');if(cpFrom&&cpFrom.isConnected)cpFrom.classList.remove('cpon');cpFrom&&cpFrom.focus?.({preventScroll:true});cpFrom=null}
+cpw.querySelector('.cpb').addEventListener('click',cpClose);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!cpw.hidden)cpClose()});
+document.addEventListener('scroll',e=>{if(!cpw.hidden&&cpw.classList.contains('wide')&&!cpw.contains(e.target))cpClose()},true);
+addEventListener('resize',()=>cpClose());
+function cpOpen(td,r,d){const mo=DATA.months[cur];if(!mo)return;const p=mo.d[r];if(!p)return;const v=p.s[d-1]||'';if(!v)return;
+ const [Y,Mo]=cur.split('-').map(Number),dt=new Date(Y,Mo-1,d),wdI=(dt.getDay()+6)%7,HRx=mo.h||[['P','08.00–14.30'],['S','14.30–21.00'],['M','21.00–08.00']];
+ const ph=DATA.phones[p.n],wa=n=>{const x=String(n).replace(/\D/g,'');return x.startsWith('0')?'62'+x.slice(1):x};
+ cpEl.innerHTML=`<div class="cph"><div><p class="cpd${wdI==6?' su':''}">${HL[wdI]}, ${d} ${BUL[Mo-1]} ${Y}</p><p class="cpn">${esc(nm(p.n))}</p></div><button type="button" class="cpx" aria-label="Tutup">✕</button></div>`+
+  ['P','S','M'].filter(c=>v.includes(c)).map(c=>`<div class="cpr"><i class="c">${c}</i><b>${esc((HRx.find(x=>x[0]==c)||[,''])[1])}</b></div>`).join('')+
+  (ph?`<div class="cpa"><a class="kb" href="tel:${esc(ph.replace(/[^\d+]/g,''))}" aria-label="Telepon ${esc(nm(p.n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Telepon</span></a><a class="kb wa" href="https://wa.me/${wa(ph)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(nm(p.n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg><span>WhatsApp</span></a></div>`:'');
+ cpEl.querySelector('.cpx').onclick=cpClose;
+ if(cpFrom&&cpFrom.isConnected)cpFrom.classList.remove('cpon');cpFrom=td;td.classList.add('cpon');
+ const W=matchMedia('(min-width:700px)').matches;cpw.classList.toggle('wide',W);cpw.hidden=false;cpEl.style.left=cpEl.style.top='';
+ if(W){const rc=td.getBoundingClientRect(),w=cpEl.offsetWidth,h=cpEl.offsetHeight;let x=Math.min(Math.max(12,rc.left+rc.width/2-w/2),innerWidth-w-12),y=rc.bottom+8;if(y+h>innerHeight-12)y=Math.max(12,rc.top-h-8);cpEl.style.left=x+'px';cpEl.style.top=y+'px'}
+ cpEl.classList.remove('in');void cpEl.offsetWidth;cpEl.classList.add('in');cpEl.focus({preventScroll:true})}
+g.addEventListener('click',e=>{const td=e.target.closest('.mp td,.mo td');if(!td||td.classList.contains('nm'))return;const tr=td.parentElement;let r,d;
+ if(td.closest('.mp')){r=+td.dataset.r;d=+String(tr.id).slice(1)}else{r=+tr.dataset.r;d=td.cellIndex}
+ if(!(d>0)||!(r>=0)){cpClose();return}if(cpFrom===td&&!cpw.hidden){cpClose();return}cpOpen(td,r,d)});
+
 // Layar lebar (>=700px): menu samping mengambang (judul, Jadwal/Rekap/Kontak). Tombol tema dan pengaturan tetap di atas.
 const tabw=matchMedia('(min-width:700px)'),big=matchMedia('(min-width:1024px)');
 const sb=document.createElement('aside');sb.className='sidebar';sb.setAttribute('aria-label','Menu samping');

@@ -337,3 +337,28 @@ body.fit :is(#now,#info,#sync){display:none!important}
 @media(min-width:700px) and (prefers-reduced-motion:reduce){
  body.has-side,.sidebar,.sbt,.sidebar .tabbar button span{transition:none}
 }
+/* Bulanan: kartu detail sel (lembar bawah di HP, kotak kecil dekat sel di layar lebar) */
+.mp td,.mo td:not(.nm){cursor:pointer}
+.mp td.cpon .c,.mo td.cpon .c{box-shadow:0 0 0 2px var(--blue)}
+.cpw{position:fixed;inset:0;z-index:40}
+.cpw[hidden]{display:none}
+.cpb{position:absolute;inset:0;background:#0005;animation:fade .25s}
+.cpw.wide .cpb{background:transparent;animation:none}
+.cp{position:absolute;left:0;right:0;bottom:0;background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0003;outline:none}
+.cp.in{animation:sheetUp .38s cubic-bezier(.22,1.2,.36,1)}
+.cpw.wide .cp{right:auto;bottom:auto;width:300px;border-radius:20px;padding:14px 14px 12px;background:var(--card);box-shadow:0 14px 40px #0000002e,0 2px 6px #0000001a}
+.cpw.wide .cp.in{animation:cpIn .26s cubic-bezier(.34,1.35,.55,1)}
+@keyframes cpIn{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+.cph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.cpd{margin:0;color:var(--sec);font-size:13px;font-weight:600}.cpd.su{color:var(--red)}
+.cpn{margin:2px 0 0;font-size:19px;font-weight:700}
+.cpx{flex:none;width:36px;height:36px;border-radius:18px;border:0;background:var(--out);color:var(--sec);font:600 15px Inter,sans-serif;cursor:pointer}
+.cpr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--sep)}
+.cpr .c{min-width:40px;height:32px;font-size:15px}.cpr b{font-weight:600;font-variant-numeric:tabular-nums}
+.cpa{display:flex;gap:10px;margin-top:10px}
+.cpa .kb{flex:1;width:auto;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter,sans-serif;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.cp.in,.cpw.wide .cp.in,.cpb{animation:none}}
+/* Bulanan HP tegak: Sabtu diberi latar tipis, nama dokter disingkat bila layar sempit */
+.mp tr.sat:not(.tdr) td,.mp tr.sat:not(.tdr) th{background:light-dark(#f3f5fa,#14171c)}
+.mp th .ab{display:none}
+@media(max-width:480px){.mp th .fn{display:none}.mp th .ab{display:inline}}
