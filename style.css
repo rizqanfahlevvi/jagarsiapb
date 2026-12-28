@@ -441,3 +441,8 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .frow .vbtn span,.frow .pk .pkn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .frow .dlb{width:48px;height:48px;justify-self:end}
 .vmenu{min-width:100%}
+/* Panel pilih bulan selalu di atas baris filter; menu tampilan yang terbuka juga di atas isi di bawahnya */
+.mpk{z-index:8!important}
+.mpk.open{z-index:30!important}
+.vdd{z-index:7}
+.vdd.open{z-index:29}
