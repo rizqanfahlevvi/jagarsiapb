@@ -423,3 +423,14 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .frow .pick{margin:0!important}
 @media(prefers-reduced-motion:reduce){.vmenu,.vdd.open .vmenu,.vbtn .chev{transition:none}}
 @media(min-width:700px){.frow{justify-content:flex-start!important}}
+/* Baris filter: kapsul tampilan (kiri), kapsul dokter (tengah), tombol unduh (kanan) */
+.frow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.frow .vdd{order:1;margin:0;justify-self:start}
+.frow .pick{order:2;justify-self:center;min-width:0;max-width:100%;display:flex}
+.frow .dlb{order:3;justify-self:end}
+.vbtn{padding:0 12px 0 16px;font-size:15px;gap:6px}
+.frow .pk{display:inline-flex;align-items:center;gap:6px!important;min-height:48px;max-width:100%;min-width:0;padding:0 12px 0 16px!important;border-radius:24px;background:var(--card)!important;color:var(--ink)!important;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 1px 3px #0001!important}
+.frow .pk .av{display:none}
+.frow .pk .pkn{max-width:none!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.frow .pk .chev{display:block!important;flex:none;width:20px;height:20px;opacity:1;color:var(--blue)}
+.frow .pk.sel{color:var(--blue)!important}
