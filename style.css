@@ -441,8 +441,10 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .frow .vbtn span,.frow .pk .pkn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .frow .dlb{width:48px;height:48px;justify-self:end}
 .vmenu{min-width:100%}
-/* Panel pilih bulan selalu di atas baris filter; menu tampilan yang terbuka juga di atas isi di bawahnya */
-.mpk{z-index:8!important}
-.mpk.open{z-index:30!important}
-.vdd{z-index:7}
-.vdd.open{z-index:29}
+/* Panel pilih bulan terbuka di dalam alur halaman: mendorong baris filter dan jadwal ke bawah, tidak menimpa apa pun */
+.mpk{flex-wrap:wrap}
+.mpk .mm{position:static!important;flex:1 0 100%;order:9;width:auto!important;max-width:none!important;margin:6px 0 2px!important;display:none;opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:none;box-shadow:0 1px 3px #0001}
+.mpk.open .mm{display:block;animation:mmIn .28s cubic-bezier(.34,1.3,.55,1)}
+@keyframes mmIn{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.mpk.open .mm{animation:none}}
+@media(min-width:700px){main>.frow{align-self:start;margin-top:12px!important}}
