@@ -434,3 +434,10 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .frow .pk .pkn{max-width:none!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .frow .pk .chev{display:block!important;flex:none;width:20px;height:20px;opacity:1;color:var(--blue)}
 .frow .pk.sel{color:var(--blue)!important}
+/* Baris filter simetris: dua kapsul sama lebar + tombol unduh bulat setinggi kapsul, jarak seragam */
+.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px!important;gap:10px!important}
+.frow .vdd,.frow .pick{justify-self:stretch!important;width:100%}
+.frow .vbtn,.frow .pk{width:100%;justify-content:center;height:48px;min-height:48px}
+.frow .vbtn span,.frow .pk .pkn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.frow .dlb{width:48px;height:48px;justify-self:end}
+.vmenu{min-width:100%}
