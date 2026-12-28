@@ -358,7 +358,7 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .cpa{display:flex;gap:10px;margin-top:10px}
 .cpa .kb{flex:1;width:auto;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px Inter,sans-serif;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.cp.in,.cpw.wide .cp.in,.cpb{animation:none}}
-/* Bulanan HP tegak: Sabtu diberi latar tipis, nama dokter disingkat bila layar sempit */
+/* Bulanan HP tegak: Sabtu diberi latar tipis, nama dokter ditulis tegak */
 .mp tr.sat:not(.tdr) td,.mp tr.sat:not(.tdr) th{background:light-dark(#f3f5fa,#14171c)}
-.mp th .ab{display:none}
-@media(max-width:480px){.mp th .fn{display:none}.mp th .ab{display:inline}}
+.mp thead th.pn{height:auto;padding:10px 0 8px;vertical-align:bottom;overflow:visible;text-overflow:clip}
+.mp th.pn .vt{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:13px;line-height:1.1}

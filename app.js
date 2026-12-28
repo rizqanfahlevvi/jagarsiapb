@@ -178,9 +178,8 @@ function render(){
   html=`<div class="wnav"><button type="button" id="wp" aria-label="Minggu sebelumnya">‹</button><span id="wl"></span><button type="button" id="wn" aria-label="Minggu berikutnya">›</button></div><div class="wks" id="wks">${weeks.map(card).join('')}</div>`;
  }else if(port.matches){
   const sh=n=>nm(n).replace(/^dr\.\s*/,'');
-  // Nama singkat (awalan unik, min. 3 huruf) dipakai saat layar sempit; nama lengkap ada di kartu sel
-  const full=D.map(p=>sh(p.n)),abbr=full.map((n,i)=>{for(let L=3;L<=n.length;L++){const a=n.slice(0,L);if(full.every((m,j)=>j==i||!m.toLowerCase().startsWith(a.toLowerCase())))return a}return n});
-  const head=D.map((p,r)=>`<th data-r="${r}" class="pn" title="${esc(nm(p.n))}"><span class="fn">${esc(full[r])}</span><span class="ab">${esc(abbr[r])}</span></th>`).join('');
+  // Nama dokter ditulis tegak (diputar 90°, dibaca dari bawah ke atas) supaya nama lengkap muat
+  const head=D.map((p,r)=>`<th data-r="${r}" class="pn" title="${esc(nm(p.n))}"><span class="vt">${esc(sh(p.n))}</span></th>`).join('');
   const body=Array.from({length:days},(_,k)=>{const d=k+1;return `<tr id="m${d}" class="${wd(d)==6?'sun':wd(d)==5?'sat':''} ${d==today?'tdr':''}"><th class="dc"><b>${d}</b>${H[wd(d)]}</th>${D.map((p,r)=>`<td data-r="${r}">${chip(p.s[k])}</td>`).join('')}</tr>`}).join('');
   html=`<div class="card mp"><table><colgroup><col style="width:64px">${'<col>'.repeat(D.length)}</colgroup><thead><tr><th class="dc"></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
  }else{
