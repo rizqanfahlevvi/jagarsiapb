@@ -299,7 +299,8 @@ body.fit :is(#now,#info,#sync){display:none!important}
 @media(min-width:700px){
  body.has-side{--sw:248px;padding-left:calc(var(--sw) + 24px);transition:padding-left .45s cubic-bezier(.34,1.2,.55,1)}
  body.has-side.side-c{--sw:76px}
- body.has-side header{display:none!important}
+ body.has-side header .tools{margin-left:auto}
+ body.has-side:not(.side-c) header .ttl{display:none}
  body.has-side main{padding-top:22px!important}
  .sidebar{position:fixed;top:12px;bottom:12px;left:12px;width:var(--sw);z-index:20;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:24px;overflow:hidden;
   background:light-dark(rgb(255 255 255 / .58),rgb(44 44 46 / .55));-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
@@ -320,17 +321,12 @@ body.fit :is(#now,#info,#sync){display:none!important}
  .sidebar .tabbar [aria-selected=true]{color:var(--blue)}
  .sidebar .tabbar [aria-selected=true] svg{transform:scale(1.08)}
  .sidebar .tabbar button span{transition:opacity .25s}
- .sbf{margin-top:auto}
- .sidebar .tools{position:static!important;display:flex;gap:8px;padding:0 2px;transition:gap .3s}
- .sidebar .tools button{background:light-dark(rgb(255 255 255 / .7),rgb(255 255 255 / .08));box-shadow:none}
  body.side-c .sidebar{top:50%;bottom:auto;transform:translateY(-50%);padding:10px 12px;gap:8px}
  body.side-c .sbn{order:1;margin-top:0}
- body.side-c .sbf{order:2;margin-top:0;padding-top:8px;border-top:1px solid light-dark(#0000001a,#ffffff1a)}
- body.side-c .sbh{order:3;flex-direction:column;padding:0;min-height:0}
+ body.side-c .sbh{order:2;flex-direction:column;padding:8px 0 0;min-height:0;border-top:1px solid light-dark(#0000001a,#ffffff1a)}
  body.side-c .sbt{display:none}
  body.side-c .sidebar .tabbar button span{opacity:0}
- body.side-c .sidebar .tools{flex-direction:column;align-items:center;padding:0}
 }
 @media(min-width:700px) and (prefers-reduced-motion:reduce){
- body.has-side,.sidebar,.sbt,.sidebar .tabbar button span,.sidebar .tools{transition:none}
+ body.has-side,.sidebar,.sbt,.sidebar .tabbar button span{transition:none}
 }
