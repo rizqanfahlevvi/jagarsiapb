@@ -8,6 +8,7 @@ Halaman web jadwal jaga dokter umum RSIA Permata Bunda Kandangan. Halaman ini fi
 - `style.css`: semua tampilan, termasuk tema terang dan gelap.
 - `app.js`: logika halaman. Bagian **CONFIG** di paling atas berisi id publikasi Google Sheets dan daftar tab bulan.
 - `data.json`: data cadangan jadwal, dipakai kalau Google Sheets belum bisa dibaca.
+- `api/tabs.js`: fungsi Vercel kecil yang membaca daftar tab Sheets yang dipublikasikan, supaya bulan baru muncul tanpa mengubah kode.
 
 ## Dari mana datanya
 
@@ -21,9 +22,10 @@ Jadi kalau jadwal di Sheets diubah, halaman ikut berubah tanpa perlu upload ulan
 
 ## Menambah bulan baru
 
-1. Buat tab bulan baru di Google Sheets, dengan format yang sama seperti bulan sebelumnya.
-2. Buka tab itu, lalu salin angka `gid` dari link di browser (bagian `#gid=...`).
-3. Di `app.js`, bagian CONFIG, tambahkan satu baris di paling atas daftar `TABS`, misalnya `["JAN 2027", 123456789],`. Nama tab harus sama persis dengan di Sheets.
-4. Pastikan tab baru ikut dipublikasikan ke web (File > Bagikan > Publikasikan ke web).
+1. Buat tab bulan baru di Google Sheets dengan format yang sama seperti bulan sebelumnya, dan beri nama seperti "JAN 2027".
+2. Pastikan seluruh dokumen dipublikasikan ke web (File > Bagikan > Publikasikan ke web, pilih "Seluruh dokumen").
+3. Selesai. Di Vercel, halaman membaca daftar tab lewat `api/tabs.js` lalu memuat bulan baru sendiri (daftar tab disimpan sementara sekitar 5 menit).
+
+Daftar `TABS` di bagian CONFIG `app.js` tetap dipakai sebagai cadangan, misalnya bila halaman dibuka di luar Vercel. Kalau perlu, tambahkan satu baris di sana dengan nama tab dan angka `gid` dari link tab (`#gid=...`).
 
 Perubahan tampilan dan fitur halaman dikerjakan lewat Claude.

@@ -1,7 +1,8 @@
 // ===== CONFIG =====
 // PUB: id "Publikasikan ke web" dari Google Sheets jadwal jaga (bagian setelah /d/e/ di link publikasi).
 // TABS: daftar tab bulan yang dibaca, [nama tab persis seperti di Sheets, gid tab].
-//   gid ada di link tab (…#gid=123456). Untuk bulan baru, tambahkan satu baris di paling atas.
+//   gid ada di link tab (…#gid=123456). Tab bulan baru kini terbaca otomatis lewat /api/tabs di Vercel;
+//   daftar ini tetap dipakai sebagai cadangan (mis. saat dibuka di luar Vercel).
 const PUB="2PACX-1vSCuGxy85osaiolY0BVCovhO3oRBHrrSSId1kVtq3-BHU_cmUfk7Qm7bt7l1RZ3u2TmxvpDInq-Q_XM";
 const TABS=[
   ["DES 2026", 180718234],
@@ -385,7 +386,7 @@ vw.addEventListener('click',e=>{if(e.target.closest('[data-v]'))vSet(false)});
 vw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==view)return;const O=['hari','minggu','bulan'],dir=O.indexOf(b.dataset.v)>O.indexOf(view)?'vin-r':'vin-l';view=b.dataset.v;window.__vin=dir;try{localStorage.setItem('jadwal-view',view)}catch(x){}render()});
 render();
 const pay=r=>{let p=r?.payload;if(typeof p=='string'){try{p=JSON.parse(p)}catch(e){}}if(!p&&r?.content){for(const c of r.content){if(c.type=='text'){try{p=JSON.parse(c.text);break}catch(e){}}}}return p?.content??p};
-function useData(next){DATA.months=next.months;DATA.phones=next.phones;const ks=keys();if(!DATA.months[cur])cur=DATA.months[tk]?tk:ks.at(-1);render()}
+function useData(next){const hadTk=!!DATA.months[tk];DATA.months=next.months;if(!hadTk&&DATA.months[tk])cur=tk;DATA.phones=next.phones;const ks=keys();if(!DATA.months[cur])cur=DATA.months[tk]?tk:ks.at(-1);render()}
 try{const c=JSON.parse(localStorage.getItem('jadwal-cache')||'null');if(c&&c.months&&Object.keys(c.months).length)useData(c)}catch(e){}
 (async()=>{if(!PUB||PUB.startsWith('__'))return;
  const box=document.getElementById('sync'),msg=document.getElementById('syncMsg');document.getElementById('syncBtn').hidden=true;
@@ -401,7 +402,10 @@ async function loadSheets(){
  const months={},phones={};
  // Tiap tab diberi batas waktu 15 detik, supaya satu permintaan yang macet tidak menahan semuanya
  const get=(u,ms)=>{const ac=typeof AbortController=='function'?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),ms);return fetch(u,{cache:'no-store',signal:ac?.signal}).then(r=>r.ok?r.text():null).finally(()=>clearTimeout(tm))};
- const res=await Promise.all(TABS.map(([ti,gid])=>get(`https://docs.google.com/spreadsheets/d/e/${PUB}/pub?gid=${gid}&single=true&output=csv`,15000).then(t=>[ti,t]).catch(()=>[ti,null])));
+ // Tab bulan baru dibaca otomatis dari /api/tabs (fungsi Vercel). Bila tidak ada (mis. bukan di Vercel), pakai TABS di CONFIG.
+ let list=TABS.slice();
+ try{const j=JSON.parse(await get('/api/tabs',8000)||'null');if(j&&Array.isArray(j.tabs))for(const [n,gd] of j.tabs)if(n&&gd!=null&&!list.some(t=>String(t[1])==String(gd)))list.push([String(n),gd])}catch(e){}
+ const res=await Promise.all(list.map(([ti,gid])=>get(`https://docs.google.com/spreadsheets/d/e/${PUB}/pub?gid=${gid}&single=true&output=csv`,15000).then(t=>[ti,t]).catch(()=>[ti,null])));
  for(const [ti,t] of res){if(!t)continue;const rows=csv(t),k=tabKey(ti,rows),p=parseTab(rows);if(!k||!p)continue;months[k]=k>='2026-12'||!p.hr?{d:p.d}:{d:p.d,h:p.hr};Object.assign(phones,p.ph)}
  return Object.keys(months).length?{months,phones}:null;
 }
