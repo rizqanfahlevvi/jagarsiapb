@@ -361,3 +361,8 @@ body.fit :is(#now,#info,#sync){display:none!important}
 /* Bulanan HP tegak: Sabtu diberi latar tipis, nama dokter mendatar dan muat utuh di layar sempit */
 .mp tr.sat:not(.tdr) td,.mp tr.sat:not(.tdr) th{background:light-dark(#f3f5fa,#14171c)}
 @media(max-width:480px){.mp col:first-child{width:52px!important}.mp th.dc{padding-left:6px}.mp thead th.pn{font-size:11px;font-weight:600;letter-spacing:-.02em;padding:0 1px;text-overflow:clip}}
+/* Bulanan: satu kisi garis yang konsisten (kolom tanggal / kolom nama ikut bergaris) */
+.mp tbody th.dc{border-top:1px solid var(--sep)}
+.mp tbody tr:first-child th.dc{border-top:0}
+.mp tbody th.dc+td{border-left:1px solid var(--sep)}
+.mo thead th.name{box-shadow:1px 0 0 var(--sep),0 1px 0 var(--sep)}
