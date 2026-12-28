@@ -114,7 +114,11 @@ setInterval(()=>{renderNow();renderMe();typeof fitMo=='function'&&fitMo()},60000
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fitMo(){const on=tab=='jadwal'&&view=='bulan';document.body.classList.toggle('fit',on);if(!on)return;const el=document.querySelector('#grid .mp,#grid .mo');if(!el)return;if(scrollY)scrollTo(0,0);
  const z={s:.9,m:1,l:1.15}[cfg.size]||1,tbE=document.getElementById('tabbar'),bot=getComputedStyle(tbE).position=='fixed'?tbE.getBoundingClientRect().top-12:innerHeight-16,top=el.getBoundingClientRect().top,pad=el.classList.contains('mo')?20:8;
- el.style.height=Math.max(220,(bot-top)/z-pad)+'px'}
+ const av=Math.max(220,(bot-top)/z-pad);el.style.height=av+'px';
+ // Layar lebar: baris dokter direnggangkan supaya tabel mengisi tinggi kartu, kartu berhenti di bawah tabel
+ if(el.classList.contains('mo')&&matchMedia('(min-width:700px)').matches){const tb=el.querySelector('table'),hd=el.querySelector('thead'),n=el.querySelectorAll('tbody tr').length;if(tb&&hd&&n){
+  const sb=el.offsetHeight-el.clientHeight,rh=Math.max(46,Math.min(96,Math.floor((av-hd.offsetHeight-sb-2)/n)));tb.style.setProperty('--rh',rh+'px');tb.classList.toggle('big',rh>=60);
+  el.style.height=Math.min(av,hd.offsetHeight+rh*n+sb+2)+'px'}}}
 addEventListener('resize',()=>requestAnimationFrame(fitMo));
 try{document.fonts&&document.fonts.ready.then(()=>requestAnimationFrame(fitMo))}catch(e){}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
