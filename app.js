@@ -241,10 +241,21 @@ const mSet=o=>{sg.classList.toggle('open',o);const b=document.getElementById('mB
 document.addEventListener('click',e=>{if(sg.classList.contains('open')&&!sg.contains(e.target))mSet(false)});
 sg.addEventListener('keydown',e=>{if(e.key=='Escape'&&sg.classList.contains('open')){mSet(false);document.getElementById('mBtn').focus()}});
 sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='mBtn'){mSet(!sg.classList.contains('open'));return}if(!b.dataset.k||b.dataset.k==cur){mSet(false);return}sg.classList.remove('open');window.__vin=b.dataset.k>cur?'vin-r':'vin-l';cur=b.dataset.k;render();const n=document.getElementById('mBtn');if(n&&!RM())n.classList.add('pop')});
-// Layar lebar (>=700px): tab bar pindah ke header, jadi satu baris dengan judul dan tombol
-const tabw=matchMedia('(min-width:700px)');
-function layout(){const bar=document.getElementById('tabbar'),hd=document.querySelector('header'),mn=document.querySelector('main');
- if(tabw.matches){if(bar.parentElement!==hd)hd.insertBefore(bar,hd.querySelector('.tools'))}else if(bar.parentElement===hd)mn.after(bar)}
+// Layar lebar (>=700px): menu samping mengambang (judul, Jadwal/Rekap/Kontak, tema, pengaturan)
+const tabw=matchMedia('(min-width:700px)'),big=matchMedia('(min-width:1024px)');
+const sb=document.createElement('aside');sb.className='sidebar';sb.setAttribute('aria-label','Menu samping');
+sb.innerHTML=`<div class="sbh"><div class="sbt"><b></b><small></small></div><button type="button" class="sbx" id="sbX"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/></svg></button></div><div class="sbn"></div><div class="sbf"></div>`;
+sb.querySelector('.sbt b').textContent=document.querySelector('header h1').textContent;
+sb.querySelector('.sbt small').textContent='RSIA Permata Bunda';
+document.querySelectorAll('#tabbar [role=tab]').forEach(b=>b.title=b.textContent.trim());
+let sideC=null;try{sideC=localStorage.getItem('jadwal-side')}catch(e){}
+const sideOff=()=>sideC?sideC=='c':!big.matches;
+function applySide(){const c=sideOff(),x=sb.querySelector('#sbX');document.body.classList.toggle('side-c',c);x.setAttribute('aria-expanded',String(!c));x.setAttribute('aria-label',c?'Lebarkan menu samping':'Ciutkan menu samping');x.title=x.getAttribute('aria-label')}
+sb.querySelector('#sbX').onclick=()=>{sideC=sideOff()?'e':'c';try{localStorage.setItem('jadwal-side',sideC)}catch(e){}applySide();setTimeout(()=>{fitMo();thumbs()},460)};
+big.addEventListener?.('change',()=>{if(!sideC&&tabw.matches)applySide()});
+function layout(){const bar=document.getElementById('tabbar'),tools=document.querySelector('.tools'),hd=document.querySelector('header'),mn=document.querySelector('main');
+ if(tabw.matches){if(!sb.isConnected)document.body.prepend(sb);sb.querySelector('.sbn').append(bar);sb.querySelector('.sbf').append(tools);document.body.classList.add('has-side');applySide()}
+ else{if(sb.isConnected){mn.after(bar);hd.append(tools);sb.remove()}document.body.classList.remove('has-side','side-c')}}
 layout();tabw.addEventListener?.('change',()=>{layout();setTab(tab,0);requestAnimationFrame(thumbs)});
 wide.addEventListener?.('change',()=>{if(view=='bulan')render()});
 try{const ro=new ResizeObserver(()=>requestAnimationFrame(thumbs));document.querySelectorAll('.seg').forEach(x=>ro.observe(x))}catch(e){}
