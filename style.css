@@ -326,7 +326,7 @@ body.fit :is(#now,#info,#sync){display:none!important}
  .sidebar .tabbar button{grid-auto-flow:column;grid-template-columns:24px 1fr;justify-content:start;justify-items:start;align-items:center;gap:12px;padding:0 13px;border-radius:15px;font:600 16px Inter,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden}
  .sidebar .tabbar button:hover{background:light-dark(#0000000a,#ffffff0f)}
  .sidebar .tabbar [aria-selected=true]{color:var(--blue)}
- .sidebar .tabbar [aria-selected=true] svg{transform:scale(1.08)}
+ .sidebar .tabbar [aria-selected=true] svg{transform:none}
  .sidebar .tabbar button span{transition:opacity .25s}
  body.side-c .sidebar{top:50%;bottom:auto;transform:translateY(-50%);padding:10px 12px;gap:8px}
  body.side-c .sbn{order:1;margin-top:0}
@@ -373,3 +373,12 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .mp thead th{z-index:2;background:var(--card);box-shadow:0 1px 0 var(--sep),0 -8px 0 var(--card)}
 .mp thead th.dc{z-index:3}
 @media(max-width:480px){.mp col:first-child{width:62px!important}.mp th.dc{font-size:11px;padding-left:5px}.mp th.dc b{font-size:16px;margin-right:3px}.mp tr.tdr th.dc b{font-size:12px;width:23px;height:23px}}
+/* Tab bar bawah: ikon dan label sama ukuran di semua keadaan (hanya warna yang berubah), sorotan sama jarak di semua sisi */
+.tabbar [aria-selected=true] svg{transform:none}
+.tabbar button{font-weight:600}
+.tabbar svg{width:24px;height:24px;stroke-width:2}
+.tbi{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:22px}
+.tabbar{grid-template-columns:repeat(3,minmax(0,1fr));padding:6px}
+/* Bulanan: sembunyikan garis scrollbar bawaan */
+.mp,.mo{scrollbar-width:none}
+.mp::-webkit-scrollbar,.mo::-webkit-scrollbar{display:none}
