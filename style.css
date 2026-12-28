@@ -360,9 +360,16 @@ body.fit :is(#now,#info,#sync){display:none!important}
 @media(prefers-reduced-motion:reduce){.cp.in,.cpw.wide .cp.in,.cpb{animation:none}}
 /* Bulanan HP tegak: Sabtu diberi latar tipis, nama dokter mendatar dan muat utuh di layar sempit */
 .mp tr.sat:not(.tdr) td,.mp tr.sat:not(.tdr) th{background:light-dark(#f3f5fa,#14171c)}
-@media(max-width:480px){.mp col:first-child{width:52px!important}.mp th.dc{padding-left:6px}.mp thead th.pn{font-size:11px;font-weight:600;letter-spacing:-.02em;padding:0 1px;text-overflow:clip}}
+@media(max-width:480px){.mp th.dc{padding-left:6px}.mp thead th.pn{font-size:11px;font-weight:600;letter-spacing:-.02em;padding:0 1px;text-overflow:clip}}
 /* Bulanan: satu kisi garis yang konsisten (kolom tanggal / kolom nama ikut bergaris) */
 .mp tbody th.dc{border-top:1px solid var(--sep)}
 .mp tbody tr:first-child th.dc{border-top:0}
 .mp tbody th.dc+td{border-left:1px solid var(--sep)}
 .mo thead th.name{box-shadow:1px 0 0 var(--sep),0 1px 0 var(--sep)}
+/* Bulanan HP tegak: kolom tanggal muat "31 Kam", lingkaran hari ini satu baris, kepala tabel menutup penuh */
+.mp table{border-collapse:separate;border-spacing:0}
+.mp th.dc{white-space:nowrap;overflow:hidden}
+.mp tr.tdr th.dc b{width:24px;height:24px;border-radius:12px;font-size:13px;vertical-align:middle;margin-right:4px}
+.mp thead th{z-index:2;background:var(--card);box-shadow:0 1px 0 var(--sep),0 -8px 0 var(--card)}
+.mp thead th.dc{z-index:3}
+@media(max-width:480px){.mp col:first-child{width:62px!important}.mp th.dc{font-size:11px;padding-left:5px}.mp th.dc b{font-size:16px;margin-right:3px}.mp tr.tdr th.dc b{font-size:12px;width:23px;height:23px}}
