@@ -112,7 +112,10 @@ function renderMe(){const el=document.getElementById('me');if(!cur||sel<0){el.in
 setInterval(()=>{renderNow();renderMe();typeof fitMo=='function'&&fitMo()},60000);
 
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fitMo(){const on=tab=='jadwal'&&view=='bulan';document.body.classList.toggle('fit',on);if(!on)return;const el=document.querySelector('#grid .mp,#grid .mo');if(!el)return;if(scrollY)scrollTo(0,0);
+// Di HP (<700px) jendela tidak pernah digulir: yang digulir adalah <main> (lihat style.css), supaya bar alamat Chrome tidak naik-turun
+const phoneShell=()=>matchMedia('(max-width:699px)').matches;
+const toTop=()=>{const m=document.querySelector('main');if(phoneShell()){if(m.scrollTop)m.scrollTop=0}else if(scrollY)scrollTo(0,0)};
+function fitMo(){const on=tab=='jadwal'&&view=='bulan';document.body.classList.toggle('fit',on);if(!on)return;const el=document.querySelector('#grid .mp,#grid .mo');if(!el)return;toTop();
  const z={s:.9,m:1,l:1.15}[cfg.size]||1,tbE=document.getElementById('tabbar'),bot=getComputedStyle(tbE).position=='fixed'?tbE.getBoundingClientRect().top-12:innerHeight-16,top=el.getBoundingClientRect().top,pad=el.classList.contains('mo')?20:8;
  const av=Math.max(220,(bot-top)/z-pad);el.style.height=av+'px';
  // Layar lebar: baris dokter direnggangkan supaya tabel mengisi tinggi kartu, kartu berhenti di bawah tabel
@@ -132,7 +135,7 @@ let tab='jadwal';try{tab=sessionStorage.getItem('jadwal-tab')||'jadwal'}catch(e)
 function setTab(t,anim){const prev=tab;tab=t;try{sessionStorage.setItem('jadwal-tab',t)}catch(e){}document.body.dataset.tab=t;
  const bar=document.getElementById('tabbar'),bs=[...bar.querySelectorAll('[role=tab]')],k=bs.findIndex(b=>b.dataset.t==t);
  bs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t==t)));bar.style.setProperty('--ti',k);
- if(anim&&prev!=t&&!RM()){const O=['jadwal','rekap','kontak'],el=t=='jadwal'?g:document.getElementById(t=='rekap'?'pRekap':'pKontak');el.classList.remove('vin-r','vin-l');void el.offsetWidth;el.classList.add(O.indexOf(t)>O.indexOf(prev)?'vin-r':'vin-l');if(scrollY>0)scrollTo({top:0,behavior:'instant'})}
+ if(anim&&prev!=t&&!RM()){const O=['jadwal','rekap','kontak'],el=t=='jadwal'?g:document.getElementById(t=='rekap'?'pRekap':'pKontak');el.classList.remove('vin-r','vin-l');void el.offsetWidth;el.classList.add(O.indexOf(t)>O.indexOf(prev)?'vin-r':'vin-l');toTop()}
  if(t=='jadwal')requestAnimationFrame(thumbs);fitMo()}
 document.getElementById('tabbar').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t,1)});
 const HL=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];

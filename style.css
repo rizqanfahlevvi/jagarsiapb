@@ -389,3 +389,12 @@ body.fit :is(#now,#info,#sync){display:none!important}
  .tabbar button:active svg{transform:scale(.9)}
  .tabbar svg{transition:transform .15s}
 }
+/* HP (<700px): halaman berupa cangkang setinggi layar. Jendela tidak digulir, isi digulir di dalam <main>,
+   sehingga tinggi layar (bar alamat Chrome) tidak berubah saat pindah tab dan tab bar tidak naik-turun. */
+@media(max-width:699px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ main{position:fixed;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ main::-webkit-scrollbar{display:none}
+ body.fit main{overflow:hidden}
+ .tabbar{transition:none;animation:none}
+}
