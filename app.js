@@ -144,7 +144,7 @@ function render(){
  {const ci=ks.indexOf(cur),ys=[...new Set(ks.map(k=>k.slice(0,4)))],wasOpen=sg.classList.contains('open');
   const grid=ys.map(y=>`<p class="yr">${y}</p><div class="mg">${BUL.map((b,i)=>{const k=`${y}-${String(i+1).padStart(2,'0')}`,ok=ks.includes(k);return `<button type="button" role="option" data-k="${k}" aria-selected="${k==cur}" ${ok?'':'disabled'} class="${k==tk?'tm':''}">${b.slice(0,3)}</button>`}).join('')}</div>`).join('');
   sg.innerHTML=`<button type="button" class="mar" data-k="${ks[ci-1]||''}" ${ci>0?'':'disabled'} aria-label="Bulan sebelumnya">‹</button><button type="button" class="mdd" id="mBtn" aria-haspopup="listbox" aria-expanded="${wasOpen}" aria-label="Pilih bulan"><b>${cur?BUL[+cur.slice(5)-1]+' '+cur.slice(0,4):'-'}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="mar" data-k="${ks[ci+1]||''}" ${ci<ks.length-1?'':'disabled'} aria-label="Bulan berikutnya">›</button><div class="ddm mm" role="listbox" aria-label="Pilih bulan">${grid}</div>`;}
- vw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==view)));{const db=document.getElementById('dlBtn');if(db)db.hidden=view=='hari'}
+ vw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==view)));vw.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v==view)));{const L=document.getElementById('vLbl'),o=vw.querySelector(`[data-v="${view}"] span`);if(L&&o)L.textContent=o.textContent}{const db=document.getElementById('dlBtn');if(db){const off=view=='hari';db.style.visibility=off?'hidden':'';db.disabled=off;db.setAttribute('aria-hidden',String(off))}}
  if(!cur){g.innerHTML='<p class="empty">Belum ada jadwal.</p>';return}
  const [Y,Mo]=cur.split('-').map(Number),M=Mo-1,D=DATA.months[cur].d;
  const days=new Date(Y,M+1,0).getDate(),first=(new Date(Y,M,1).getDay()+6)%7,wd=d=>(first+d-1)%7;
@@ -374,6 +374,14 @@ wide.addEventListener?.('change',()=>{if(view=='bulan')render()});
 try{const ro=new ResizeObserver(()=>requestAnimationFrame(thumbs));document.querySelectorAll('.seg').forEach(x=>ro.observe(x))}catch(e){}
 try{document.fonts&&document.fonts.ready.then(()=>requestAnimationFrame(thumbs))}catch(e){}
 applyCfg();setTab(tab,0);
+// Pilihan tampilan Harian/Mingguan/Bulanan sebagai menu tarik-turun
+const vdd=document.getElementById('vdd'),vBtn=document.getElementById('vBtn');
+const vSet=o=>{vdd.classList.toggle('open',o);vBtn.setAttribute('aria-expanded',String(o));if(o){const s=vw.querySelector('[aria-selected=true]');s&&s.focus({preventScroll:true})}};
+vBtn.addEventListener('click',()=>vSet(!vdd.classList.contains('open')));
+document.addEventListener('click',e=>{if(vdd.classList.contains('open')&&!vdd.contains(e.target))vSet(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&vdd.classList.contains('open')){vSet(false);vBtn.focus()}});
+vw.addEventListener('keydown',e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.preventDefault();const bs=[...vw.querySelectorAll('[data-v]')],i=bs.indexOf(document.activeElement);bs[(i+(e.key=='ArrowDown'?1:bs.length-1))%bs.length].focus()});
+vw.addEventListener('click',e=>{if(e.target.closest('[data-v]'))vSet(false)});
 vw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==view)return;const O=['hari','minggu','bulan'],dir=O.indexOf(b.dataset.v)>O.indexOf(view)?'vin-r':'vin-l';view=b.dataset.v;window.__vin=dir;try{localStorage.setItem('jadwal-view',view)}catch(x){}render()});
 render();
 const pay=r=>{let p=r?.payload;if(typeof p=='string'){try{p=JSON.parse(p)}catch(e){}}if(!p&&r?.content){for(const c of r.content){if(c.type=='text'){try{p=JSON.parse(c.text);break}catch(e){}}}}return p?.content??p};

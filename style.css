@@ -406,3 +406,20 @@ body.fit :is(#now,#info,#sync){display:none!important}
 .dls{margin:-6px 4px 12px;color:var(--sec);font-size:14px;font-weight:500}
 .dlm{margin:4px 4px 0;min-height:20px;color:var(--sec);font-size:14px;text-align:center}
 #dlSheet .so:disabled{opacity:.5;cursor:default}
+/* Pilih tampilan: tombol kapsul + menu (menggantikan segmen). Tombol unduh dan dokter di kanan. */
+.frow{gap:10px}
+.vdd{position:relative;margin-right:auto;z-index:7}
+.vbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 18px;border:0;border-radius:24px;background:var(--card);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0001;transition:transform .15s}
+.vbtn:active{transform:scale(.96)}
+.vbtn .chev{width:20px;height:20px;color:var(--blue);transition:transform .3s cubic-bezier(.34,1.45,.55,1)}
+.vdd.open .vbtn .chev{transform:rotate(180deg)}
+.vmenu{position:absolute;left:0;top:calc(100% + 8px);min-width:210px;padding:6px;background:var(--card);border-radius:18px;box-shadow:0 12px 36px #0000002e,0 2px 6px #0000001a;opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top left;pointer-events:none;visibility:hidden;transition:opacity .18s,transform .28s cubic-bezier(.34,1.35,.55,1),visibility 0s .28s}
+.vdd.open .vmenu{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .18s,transform .28s cubic-bezier(.34,1.35,.55,1),visibility 0s}
+.vmenu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 12px 0 14px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}
+.vmenu button:hover,.vmenu button:focus-visible{background:var(--out);outline:none}
+.vmenu .ck{width:20px;height:20px;color:var(--blue);opacity:0}
+.vmenu [aria-selected=true]{color:var(--blue)}.vmenu [aria-selected=true] .ck{opacity:1}
+.frow .dlb,.frow .pk{flex:none}
+.frow .pick{margin:0!important}
+@media(prefers-reduced-motion:reduce){.vmenu,.vdd.open .vmenu,.vbtn .chev{transition:none}}
+@media(min-width:700px){.frow{justify-content:flex-start!important}}
