@@ -77,7 +77,8 @@ dlgE.addEventListener('click',e=>{if(e.target==dlgE)dlgE.close();const b=e.targe
 dlgE.addEventListener('change',e=>{const i=e.target.closest('input[data-c]');if(!i)return;cfg[i.dataset.c]=i.checked;saveCfg();applyCfg();render()});
 document.getElementById('cfgR').onclick=()=>{cfg={...DEF};saveCfg();applyCfg();render()};
 const nm=n=>cfg.short?n.replace(/^dr\.\s*/,''):n;
-const port=matchMedia('(orientation:portrait) and (max-width:760px)');port.addEventListener?.('change',()=>{if(view=='bulan')render()});
+const port=matchMedia('(orientation:portrait) and (max-width:699px)');
+const wide=matchMedia('(min-width:1100px)');port.addEventListener?.('change',()=>{if(view=='bulan')render()});
 
 const BH=[['P','08.00–14.30'],['S','14.30–21.00'],['M','21.00–08.00']];
 const mk=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
@@ -110,8 +111,8 @@ setInterval(()=>{renderNow();renderMe();typeof fitMo=='function'&&fitMo()},60000
 
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function fitMo(){const on=tab=='jadwal'&&view=='bulan';document.body.classList.toggle('fit',on);if(!on)return;const el=document.querySelector('#grid .mp,#grid .mo');if(!el)return;if(scrollY)scrollTo(0,0);
- const z={s:.9,m:1,l:1.15}[cfg.size]||1,tb=document.getElementById('tabbar').getBoundingClientRect(),top=el.getBoundingClientRect().top,pad=el.classList.contains('mo')?20:8;
- el.style.height=Math.max(220,(tb.top-12-top)/z-pad)+'px'}
+ const z={s:.9,m:1,l:1.15}[cfg.size]||1,tbE=document.getElementById('tabbar'),bot=getComputedStyle(tbE).position=='fixed'?tbE.getBoundingClientRect().top-12:innerHeight-16,top=el.getBoundingClientRect().top,pad=el.classList.contains('mo')?20:8;
+ el.style.height=Math.max(220,(bot-top)/z-pad)+'px'}
 addEventListener('resize',()=>requestAnimationFrame(fitMo));
 try{document.fonts&&document.fonts.ready.then(()=>requestAnimationFrame(fitMo))}catch(e){}
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
@@ -177,7 +178,8 @@ function render(){
  }else{
   const head=Array.from({length:days},(_,i)=>{const d=i+1;return `<th class="${wd(d)==6?'sun':''} ${d==today?'now':''}" id="m${d}">${H[wd(d)]}<b>${d}</b></th>`}).join('');
   const body=D.map((p,r)=>`<tr data-r="${r}"><td class="nm name">${esc(nm(p.n))}</td>${Array.from({length:days},(_,i)=>`<td class="${wd(i+1)==6?'sun':''} ${i+1==today?'tdc':''}">${chip(p.s[i])}</td>`).join('')}</tr>`).join('');
-  html=`<div class="card"><div class="scroll mo" id="mo"><table style="width:${180+days*52}px"><colgroup><col style="width:180px">${'<col style="width:52px">'.repeat(days)}</colgroup><thead><tr><th class="nm name"></th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+  const fw=wide.matches;
+  html=`<div class="card"><div class="scroll mo${fw?' fw':''}" id="mo"><table style="${fw?`width:100%;min-width:${130+days*32}px`:`width:${180+days*52}px`}"><colgroup><col style="width:${fw?130:180}px">${(fw?'<col>':'<col style="width:52px">').repeat(days)}</colgroup><thead><tr><th class="nm name"></th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
  }
  g.className='view-'+view;g.innerHTML=html;if(window.__vin&&!RM()){g.classList.add(window.__vin);info.classList.remove('vin-r','vin-l')}window.__vin=null;
  const cnt=D.map(p=>{const a=['P','S','M'].map(k=>p.s.reduce((n,v)=>n+((v||'').includes(k)?1:0),0));return [...a,a[0]+a[1]+a[2]]});
@@ -236,6 +238,12 @@ const mSet=o=>{sg.classList.toggle('open',o);const b=document.getElementById('mB
 document.addEventListener('click',e=>{if(sg.classList.contains('open')&&!sg.contains(e.target))mSet(false)});
 sg.addEventListener('keydown',e=>{if(e.key=='Escape'&&sg.classList.contains('open')){mSet(false);document.getElementById('mBtn').focus()}});
 sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='mBtn'){mSet(!sg.classList.contains('open'));return}if(!b.dataset.k||b.dataset.k==cur){mSet(false);return}sg.classList.remove('open');window.__vin=b.dataset.k>cur?'vin-r':'vin-l';cur=b.dataset.k;render();const n=document.getElementById('mBtn');if(n&&!RM())n.classList.add('pop')});
+// Tata letak lebar (desktop): tab bar pindah ke header, kartu samping dikumpulkan di kolom kanan
+const side=document.createElement('aside');side.className='sidec';
+function layout(){const bar=document.getElementById('tabbar'),hd=document.querySelector('header'),mn=document.querySelector('main'),me=document.getElementById('me'),nw=document.getElementById('now');
+ if(wide.matches){if(bar.parentElement!==hd)hd.insertBefore(bar,hd.querySelector('.tools'));if(!side.isConnected)g.after(side);side.append(me,nw,info)}
+ else{if(bar.parentElement===hd)mn.after(bar);if(side.isConnected){g.before(me);g.after(nw);nw.after(info);side.remove()}}}
+layout();wide.addEventListener?.('change',()=>{layout();render();setTab(tab,0)});
 applyCfg();setTab(tab,0);
 vw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v==view)return;const O=['hari','minggu','bulan'],dir=O.indexOf(b.dataset.v)>O.indexOf(view)?'vin-r':'vin-l';view=b.dataset.v;window.__vin=dir;try{localStorage.setItem('jadwal-view',view)}catch(x){}render()});
 render();
