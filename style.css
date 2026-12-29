@@ -448,3 +448,22 @@ body.fit :is(#now,#info,#sync){display:none!important}
 @keyframes mmIn{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.mpk.open .mm{animation:none}}
 @media(min-width:700px){main>.frow{align-self:start;margin-top:12px!important}}
+/* ===== Layar lebar lanskap (>=1280px): isi memakai lebar layar, jarak kiri-kanan proporsional ===== */
+@media(min-width:1280px){
+ main{max-width:1720px;padding-left:clamp(28px,2.6vw,56px);padding-right:clamp(28px,2.6vw,56px)}
+ main>.frow{justify-self:end;width:min(100%,720px)}
+ /* Hari: tiga shift berdampingan, bukan bertumpuk */
+ .dcard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 6px 16px}
+ .dcard .dh2{grid-column:1/-1;margin:0;padding:0 16px 14px;border-bottom:1px solid var(--sep)}
+ .dcard .sr{border-top:0;border-left:1px solid var(--sep);padding:18px 20px 8px;align-items:flex-start}
+ .dcard .dh2+.sr{border-left:0}
+ .dcard .sr b{font-size:19px}
+ /* Minggu: kolom nama tidak ikut melebar */
+ .wk col.nm{width:200px}
+ /* Kontak: tiga kolom */
+ .kt{grid-template-columns:repeat(3,minmax(0,1fr))}.kt .kr:nth-child(3){border-top:0}
+}
+@media(min-width:1600px){
+ .mo.fw col:first-child{width:150px!important}
+ .mo.fw td.nm{font-size:15px}
+}
