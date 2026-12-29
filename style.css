@@ -471,8 +471,8 @@ body.fit :is(#now,#info,#sync){display:none!important}
 #mini{display:none}
 body.mini{padding-left:0!important}
 body.mini main>*:not(#mini),body.mini #tabbar,body.mini .sidebar{display:none!important}
-body.mini main{display:flex!important;flex-direction:column;max-width:none!important;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:12px!important}
-body.mini #mini{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+body.mini main{display:flex!important;flex-direction:column;max-width:none!important;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:10px!important}
+body.mini #mini{display:flex;flex-direction:column;flex:1;min-height:0;gap:7px}
 .mi-h{display:flex;align-items:center;gap:8px;margin:0 2px 2px}
 .mi-tt{flex:1;min-width:0}
 .mi-tt b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
@@ -510,3 +510,8 @@ body.mini #mini{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
 @media(min-width:700px) and (max-height:460px){.mi-g{grid-template-columns:repeat(3,minmax(0,1fr))}.mi-t{grid-column:auto}}
 /* Jendela sangat sempit: kartu bertumpuk */
 @media(max-width:380px){.mi-g{grid-template-columns:1fr;}.mi-s button{padding:0 9px}}
+/* Ukur tinggi asli isi mode mini (untuk mengecilkan jendela aplikasi) */
+body.mi-fit main{display:block!important;min-height:0!important;height:auto!important;position:static!important}
+body.mi-fit #mini,body.mi-fit .mi-w,body.mi-fit .mi-w table{flex:none!important}
+.mi-w tbody th,.mi-w tbody td{height:34px}
+.mi-tt b{font-size:16px}.mi-c{padding:9px 11px}.mi-t .mi-r{padding:6px 0}

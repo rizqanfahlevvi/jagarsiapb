@@ -134,7 +134,16 @@ function renderMini(){let el=document.getElementById('mini');const on=isMini();d
  el.innerHTML=`<div class="mi-h"><div class="mi-tt"><b>Jadwal Jaga</b><span>${HLs[now.getDay()]}, ${now.getDate()} ${BUL[now.getMonth()].slice(0,3)} · ${hhmm(now)}</span></div>${seg}<button type="button" class="mi-x" id="miniX" aria-label="Buka jadwal lengkap" title="Buka jadwal lengkap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>${body}`;
  el.dataset.v=mv;
  el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{localStorage.setItem('jadwal-mini-v',b.dataset.mv);renderMini()});
- el.querySelector('#miniX').onclick=()=>{sessionStorage.setItem('jadwal-mini','0');renderMini();typeof render=='function'&&render()}}
+ el.querySelector('#miniX').onclick=()=>{sessionStorage.setItem('jadwal-mini','0');if(appWin())try{resizeTo(Math.min(1200,screen.availWidth),Math.min(860,screen.availHeight))}catch(e){}renderMini();typeof render=='function'&&render()};
+ requestAnimationFrame(fitWin)}
+// Di jendela aplikasi terpasang (bukan tab browser), jendela mode mini mengecil pas dengan isinya
+const appWin=()=>matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)').matches;
+let fitW0=0;
+function fitWin(){if(!appWin()||!document.body.classList.contains('mini'))return;const b=document.body;b.classList.add('mi-fit');
+ const h=Math.ceil(document.querySelector('main').scrollHeight);b.classList.remove('mi-fit');
+ const ch=outerHeight-innerHeight,cw=outerWidth-innerWidth,w=innerWidth>440?420:innerWidth,H=Math.min(h,screen.availHeight-ch);
+ if(Math.abs(innerHeight-H)<6&&w==innerWidth)return;try{resizeTo(w+cw,H+ch)}catch(e){}}
+document.fonts&&document.fonts.ready.then(()=>fitWin());
 miniQ.addEventListener('change',()=>{if(!miniQ.matches)sessionStorage.removeItem('jadwal-mini');renderMini();if(!isMini()&&typeof fitMo=='function')fitMo()});
 // Jangan munculkan ajakan "pasang aplikasi" otomatis (HP tetap seperti tab Chrome biasa); pasang manual tetap bisa dari menu browser
 addEventListener('beforeinstallprompt',e=>e.preventDefault());
