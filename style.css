@@ -467,3 +467,24 @@ body.fit :is(#now,#info,#sync){display:none!important}
  .mo.fw col:first-child{width:150px!important}
  .mo.fw td.nm{font-size:15px}
 }
+/* ===== Mode mini (widget di komputer): Sedang jaga, Berikutnya, P/S/M hari ini ===== */
+#mini{display:none}
+body.mini{padding-left:0!important}
+body.mini main>*:not(#mini),body.mini #tabbar,body.mini .sidebar{display:none!important}
+body.mini main{display:block!important;max-width:none!important;padding:12px 12px 14px!important}
+body.mini #mini{display:block}
+.mi-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}
+.mi-h b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.mi-h span{display:block;color:var(--sec);font-size:12.5px;font-weight:500;margin-top:1px}
+.mi-h button{flex:none;width:34px;height:34px;border-radius:17px;border:0;background:var(--card);color:var(--sec);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px #0001}
+.mi-h button:hover{color:var(--blue)}
+.mi-h svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.mi-c{background:var(--card);border-radius:16px;padding:10px 12px}
+.mi-c .nl{font-size:11.5px;margin-bottom:4px}
+.mi-r{display:flex;align-items:center;gap:10px;padding:4px 0}
+.mi-r .c{flex:none;min-width:32px;height:28px;font-size:13.5px}
+.mi-r b{display:block;font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.mi-r small{display:block;color:var(--sec);font-size:12px;font-weight:500}
+.mi-t .mi-r+.mi-r{border-top:1px solid var(--sep)}
+.mi-c .nn{font-size:13.5px}

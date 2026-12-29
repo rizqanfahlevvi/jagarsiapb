@@ -110,7 +110,24 @@ function renderMe(){const el=document.getElementById('me');if(!cur||sel<0){el.in
  el.innerHTML=`<div class="mc"><p class="mn">${esc(nm(p.n))}</p>`+(on?`<div class="mr now1"><span>Sedang jaga</span><b><i class="c">${on.c}</i> sampai ${hhmm(on.en)}</b></div>`:'')+
   `<div class="mr"><span>Shift berikutnya</span><b>${nx?`${fmtD(nx.st,now)} · <i class="c">${nx.c}</i> ${esc(nx.hr)}`:'Belum ada'}</b></div>`+
   `<div class="mr"><span>${BUL[Mo-1]} ${Y}</span><b>${tot} shift · P ${cnt[0]} · S ${cnt[1]} · M ${cnt[2]}</b></div></div>`}
-setInterval(()=>{renderNow();renderMe();typeof fitMo=='function'&&fitMo()},60000);
+// Mode mini (widget): jendela sempit/pendek di komputer, atau ?mini=1. HP (layar sentuh) tidak terpengaruh.
+const miniQ=matchMedia('(pointer:fine) and (max-width:560px), (pointer:fine) and (max-height:460px)');
+const miniP=new URLSearchParams(location.search).get('mini');
+const isMini=()=>miniP=='1'?true:miniP=='0'?false:sessionStorage.getItem('jadwal-mini')!='0'&&miniQ.matches;
+function renderMini(){let el=document.getElementById('mini');const on=isMini();document.body.classList.toggle('mini',on);
+ if(!on){if(el)el.hidden=true;return}
+ if(!el){el=document.createElement('section');el.id='mini';el.setAttribute('aria-live','polite');document.querySelector('main').prepend(el)}
+ el.hidden=false;const now=new Date(),L=around(now),cur1=L.filter(s=>s.st<=now&&now<s.en),nx=L.find(s=>s.st>now),T=shiftsOn(now);
+ const row=(s,sub)=>`<div class="mi-r"><i class="c">${s.c}</i><div><b>${names(s.who)}</b><small>${sub}</small></div></div>`;
+ el.innerHTML=`<div class="mi-h"><div><b>Jadwal Jaga</b><span>${HLs[now.getDay()]}, ${now.getDate()} ${BUL[now.getMonth()].slice(0,3)} · ${hhmm(now)}</span></div><button type="button" id="miniX" aria-label="Buka jadwal lengkap" title="Buka jadwal lengkap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
+ <div class="mi-g"><div class="mi-c"><p class="nl"><span class="live"></span>Sedang jaga</p>${cur1.length?cur1.map(s=>row(s,'sampai '+hhmm(s.en))).join(''):'<p class="nn">Tidak ada shift saat ini</p>'}</div>
+ <div class="mi-c"><p class="nl">Berikutnya</p>${nx?row(nx,`${fmtD(nx.st,now)} · ${hhmm(nx.st)}`):'<p class="nn">Belum ada</p>'}</div>
+ <div class="mi-c mi-t"><p class="nl">Hari ini</p>${T.length?T.map(s=>row(s,esc(s.hr||''))).join(''):'<p class="nn">Jadwal bulan ini belum ada</p>'}</div></div>`;
+ el.querySelector('#miniX').onclick=()=>{sessionStorage.setItem('jadwal-mini','0');renderMini();typeof render=='function'&&render()}}
+miniQ.addEventListener('change',()=>{if(!miniQ.matches)sessionStorage.removeItem('jadwal-mini');renderMini();if(!isMini()&&typeof fitMo=='function')fitMo()});
+// Jangan munculkan ajakan "pasang aplikasi" otomatis (HP tetap seperti tab Chrome biasa); pasang manual tetap bisa dari menu browser
+addEventListener('beforeinstallprompt',e=>e.preventDefault());
+setInterval(()=>{renderNow();renderMe();renderMini();typeof fitMo=='function'&&fitMo()},60000);
 
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Di HP (<700px) jendela tidak pernah digulir: yang digulir adalah <main> (lihat style.css), supaya bar alamat Chrome tidak naik-turun
@@ -203,7 +220,7 @@ function render(){
  document.getElementById('pRekap').innerHTML=rk+`<div style="margin-top:22px">${leg}</div>`;
  const wa=n=>{const x=String(n).replace(/\D/g,'');return x.startsWith('0')?'62'+x.slice(1):x};
  document.getElementById('pKontak').innerHTML=ph.length?`<section><p class="lbl">Kontak dokter · ${BUL[M]} ${Y}</p><div class="card kt">${ph.map(p=>`<div class="kr"><span class="av">${esc(ini(p.n))}</span><span class="tx"><b>${esc(nm(p.n))}</b><small>${esc(DATA.phones[p.n])}</small></span><a class="kb" href="tel:${esc(DATA.phones[p.n].replace(/[^\d+]/g,''))}" aria-label="Telepon ${esc(nm(p.n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a><a class="kb wa" href="https://wa.me/${wa(DATA.phones[p.n])}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(nm(p.n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></a></div>`).join('')}</div></section>`:`<p class="empty" id="kEmpty">${emptyK()}</p>`;
- apply();renderNow();renderMe();fitMo();
+ apply();renderNow();renderMe();renderMini();fitMo();
  requestAnimationFrame(thumbs);
  if(view=='minggu'){
   const wks=document.getElementById('wks'),cards=[...wks.children],wl=document.getElementById('wl');
