@@ -117,12 +117,23 @@ const isMini=()=>miniP=='1'?true:miniP=='0'?false:sessionStorage.getItem('jadwal
 function renderMini(){let el=document.getElementById('mini');const on=isMini();document.body.classList.toggle('mini',on);
  if(!on){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('section');el.id='mini';el.setAttribute('aria-live','polite');document.querySelector('main').prepend(el)}
- el.hidden=false;const now=new Date(),L=around(now),cur1=L.filter(s=>s.st<=now&&now<s.en),nx=L.find(s=>s.st>now),T=shiftsOn(now);
+ el.hidden=false;const mv=localStorage.getItem('jadwal-mini-v')=='minggu'?'minggu':'hari';
+ const now=new Date(),L=around(now),cur1=L.filter(s=>s.st<=now&&now<s.en),nx=L.find(s=>s.st>now),T=shiftsOn(now);
  const row=(s,sub)=>`<div class="mi-r"><i class="c">${s.c}</i><div><b>${names(s.who)}</b><small>${sub}</small></div></div>`;
- el.innerHTML=`<div class="mi-h"><div><b>Jadwal Jaga</b><span>${HLs[now.getDay()]}, ${now.getDate()} ${BUL[now.getMonth()].slice(0,3)} · ${hhmm(now)}</span></div><button type="button" id="miniX" aria-label="Buka jadwal lengkap" title="Buka jadwal lengkap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
- <div class="mi-g"><div class="mi-c"><p class="nl"><span class="live"></span>Sedang jaga</p>${cur1.length?cur1.map(s=>row(s,'sampai '+hhmm(s.en))).join(''):'<p class="nn">Tidak ada shift saat ini</p>'}</div>
+ const seg=`<div class="mi-s" role="group" aria-label="Pilih tampilan">${['hari','minggu'].map(v=>`<button type="button" data-mv="${v}" aria-pressed="${v==mv}">${v=='hari'?'Hari':'Minggu'}</button>`).join('')}</div>`;
+ let body;
+ if(mv=='hari'){body=`<div class="mi-g"><div class="mi-c"><p class="nl"><span class="live"></span>Sedang jaga</p>${cur1.length?cur1.map(s=>row(s,'sampai '+hhmm(s.en))).join(''):'<p class="nn">Tidak ada shift saat ini</p>'}</div>
  <div class="mi-c"><p class="nl">Berikutnya</p>${nx?row(nx,`${fmtD(nx.st,now)} · ${hhmm(nx.st)}`):'<p class="nn">Belum ada</p>'}</div>
- <div class="mi-c mi-t"><p class="nl">Hari ini</p>${T.length?T.map(s=>row(s,esc(s.hr||''))).join(''):'<p class="nn">Jadwal bulan ini belum ada</p>'}</div></div>`;
+ <div class="mi-c mi-t"><p class="nl">Hari ini</p><div class="mi-tl">${T.length?T.map(s=>row(s,esc(s.hr||''))).join(''):'<p class="nn">Jadwal bulan ini belum ada</p>'}</div></div></div>`}
+ else{const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
+  const sn=w=>w.length?w.map(n=>esc(String(n).replace(/^dr\.?\s*/i,''))).join(', '):'<span class="mi-e">–</span>';
+  const rows=Array.from({length:7},(_,i)=>{const dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),S=shiftsOn(dt),g=c=>(S.find(x=>x.c==c)||{who:[]}).who,td=dt.toDateString()==now.toDateString();
+   return `<tr class="${td?'td':''}${dt.getDay()==0?' su':''}"><th><span>${HLs[dt.getDay()].slice(0,3)}</span><b>${dt.getDate()}</b></th>${['P','S','M'].map(c=>`<td>${sn(g(c))}</td>`).join('')}</tr>`}).join('');
+  const end=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);
+  body=`<div class="mi-c mi-w"><p class="nl">Minggu ini · ${mon.getDate()} ${BUL[mon.getMonth()].slice(0,3)}–${end.getDate()} ${BUL[end.getMonth()].slice(0,3)}</p><table><colgroup><col class="d"><col><col><col></colgroup><thead><tr><th></th><th><i class="c">P</i></th><th><i class="c">S</i></th><th><i class="c">M</i></th></tr></thead><tbody>${rows}</tbody></table></div>`}
+ el.innerHTML=`<div class="mi-h"><div class="mi-tt"><b>Jadwal Jaga</b><span>${HLs[now.getDay()]}, ${now.getDate()} ${BUL[now.getMonth()].slice(0,3)} · ${hhmm(now)}</span></div>${seg}<button type="button" class="mi-x" id="miniX" aria-label="Buka jadwal lengkap" title="Buka jadwal lengkap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>${body}`;
+ el.dataset.v=mv;
+ el.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{localStorage.setItem('jadwal-mini-v',b.dataset.mv);renderMini()});
  el.querySelector('#miniX').onclick=()=>{sessionStorage.setItem('jadwal-mini','0');renderMini();typeof render=='function'&&render()}}
 miniQ.addEventListener('change',()=>{if(!miniQ.matches)sessionStorage.removeItem('jadwal-mini');renderMini();if(!isMini()&&typeof fitMo=='function')fitMo()});
 // Jangan munculkan ajakan "pasang aplikasi" otomatis (HP tetap seperti tab Chrome biasa); pasang manual tetap bisa dari menu browser
