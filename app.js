@@ -5,6 +5,7 @@
 //   daftar ini tetap dipakai sebagai cadangan (mis. saat dibuka di luar Vercel).
 const PUB="2PACX-1vSCuGxy85osaiolY0BVCovhO3oRBHrrSSId1kVtq3-BHU_cmUfk7Qm7bt7l1RZ3u2TmxvpDInq-Q_XM";
 const TABS=[
+  ["JAN 2027", 1576279981],
   ["DES 2026", 180718234],
   ["NOV 2026", 1701588548],
   ["OKT 2026", 1171348857],
