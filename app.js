@@ -116,14 +116,13 @@ const IC2={copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.
 function schedText(r){const [Y,Mo]=cur.split('-').map(Number),mo=DATA.months[cur],D=mo.d,HRx=mo.h||BH,days=new Date(Y,Mo,0).getDate(),BL=BUL[Mo-1];
  const hr=c=>((HRx.find(x=>x[0]==c)||[])[1]||'');let a=1,b=days,per=`${BL} ${Y}`;
  if(view=='minggu'){const first=(new Date(Y,Mo-1,1).getDay()+6)%7,n=Math.ceil((first+days)/7),k=Math.max(0,Math.min(n-1,curWeek));a=Math.max(1,k*7-first+1);b=Math.min(days,k*7-first+7);per=`Minggu ${k+1} · ${a}${a==b?'':'–'+b} ${BL} ${Y}`}
- const dl=d=>`${HLs[new Date(Y,Mo-1,d).getDay()].slice(0,3)} ${d} ${BL.slice(0,3)}`,L=[];
+ const dl=d=>`${d} ${HLs[new Date(Y,Mo-1,d).getDay()].slice(0,3)}`,L=[];
  if(r>=0){const p=D[r],cnt={P:0,S:0,M:0};
   L.push(`*Jadwal jaga ${p.n}*`,`RSIA Permata Bunda · ${per}`,'');
-  for(let d=a;d<=b;d++){const cs=['P','S','M'].filter(c=>(p.s[d-1]||'').includes(c));if(!cs.length)continue;cs.forEach(c=>cnt[c]++);L.push(`${dl(d)} · ${cs.map(c=>`${c} ${hr(c)}`).join(', ')}`)}
-  const t=cnt.P+cnt.S+cnt.M;if(!t)L.push('Tidak ada jadwal jaga.');else L.push('',`Total ${t} shift (P ${cnt.P} · S ${cnt.S} · M ${cnt.M})`)}
+  for(let d=a;d<=b;d++){const cs=['P','S','M'].filter(c=>(p.s[d-1]||'').includes(c));cs.forEach(c=>cnt[c]++);L.push(`${dl(d)}  ${cs.join('')||'-'}`)}
+  const t=cnt.P+cnt.S+cnt.M;L.push('',t?`Total ${t} shift (P ${cnt.P} · S ${cnt.S} · M ${cnt.M})`:'Tidak ada jadwal jaga.')}
  else{L.push('*Jadwal jaga dokter umum*',`RSIA Permata Bunda · ${per}`,'');
-  for(let d=a;d<=b;d++){L.push(`${dl(d)} · `+['P','S','M'].map(c=>`${c} ${D.filter(p=>(p.s[d-1]||'').includes(c)).map(p=>p.n.replace(/^dr\.\s*/,'')).join(', ')||'–'}`).join(' | '))}
-  L.push('',`Jam: ${['P','S','M'].map(c=>`${c} ${hr(c)}`).join(' · ')}`)}
+  for(let d=a;d<=b;d++){L.push(`${dl(d)}  `+['P','S','M'].map(c=>`${c} ${D.filter(p=>(p.s[d-1]||'').includes(c)).map(p=>p.n.replace(/^dr\.\s*/,'')).join(', ')||'-'}`).join(' · '))}}
  return L.join('\n')}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;top:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e2){}x.remove();return ok}}
 async function sendSched(btn,r){if(!cur)return;const t=schedText(r);
