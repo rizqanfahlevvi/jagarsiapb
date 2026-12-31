@@ -303,7 +303,7 @@ document.getElementById('docX').onclick=docClose;
 docS.addEventListener('click',e=>{if(e.target==docS){docClose();return}const b=e.target.closest('.so');if(!b)return;docClose();pick(+b.dataset.i)});
 let ty=null;docS.addEventListener('touchstart',e=>{if(e.target.closest('.grab,h2'))ty=e.touches[0].clientY},{passive:true});docS.addEventListener('touchend',e=>{if(ty!=null&&e.changedTouches[0].clientY-ty>60)docClose();ty=null});
 pk.addEventListener('click',e=>{if(e.target.closest('#ddBtn'))docOpen()});
-function pick(i){const t=document.getElementById('ddBtn');if(!RM()&&t){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}sel=i;try{localStorage.setItem('jadwal-sel',sel)}catch(x){}view=='hari'?render():(apply(),renderMe())}
+function pick(i){const t=document.getElementById('ddBtn');if(!RM()&&t){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}sel=i;try{localStorage.setItem('jadwal-sel',sel)}catch(x){}view=='hari'?render():(apply(),renderMe(),renderSend(),fitMo())}
 const mSet=o=>{sg.classList.toggle('open',o);requestAnimationFrame(fitMo);const b=document.getElementById('mBtn');if(b)b.setAttribute('aria-expanded',String(o));if(o){const s=sg.querySelector('[aria-selected=true]');s&&s.focus({preventScroll:true})}};
 document.addEventListener('click',e=>{if(sg.classList.contains('open')&&!sg.contains(e.target))mSet(false)});
 sg.addEventListener('keydown',e=>{if(e.key=='Escape'&&sg.classList.contains('open')){mSet(false);document.getElementById('mBtn').focus()}});
