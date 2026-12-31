@@ -109,11 +109,10 @@ function renderMe(){const el=document.getElementById('me');if(!cur||sel<0){el.in
  const [Y,Mo]=cur.split('-').map(Number);
  el.innerHTML=`<div class="mc"><p class="mn">${esc(nm(p.n))}</p>`+(on?`<div class="mr now1"><span>Sedang jaga</span><b><i class="c">${on.c}</i> sampai ${hhmm(on.en)}</b></div>`:'')+
   `<div class="mr"><span>Shift berikutnya</span><b>${nx?`${fmtD(nx.st,now)} · <i class="c">${nx.c}</i> ${esc(nx.hr)}`:'Belum ada'}</b></div>`+
-  `<div class="mr"><span>${BUL[Mo-1]} ${Y}</span><b>${tot} shift · P ${cnt[0]} · S ${cnt[1]} · M ${cnt[2]}</b></div>`+
-  (view=='minggu'||view=='bulan'?`<div class="mr mcp"><span>Kirim jadwal ${view=='minggu'?'minggu yang tampil':'bulan ini'}</span><span class="mbt"><button type="button" class="cpb" data-cp="copy">${IC2.copy}<span>Salin</span></button><button type="button" class="cpb wa" data-cp="wa">${IC2.wa}<span>WhatsApp</span></button></span></div>`:'')+`</div>`;
- el.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>sendSched(b,sel))}
+  `<div class="mr"><span>${BUL[Mo-1]} ${Y}</span><b>${tot} shift · P ${cnt[0]} · S ${cnt[1]} · M ${cnt[2]}</b></div></div>`}
+
 // Teks jadwal siap kirim (WA/japri): satu dokter, atau semua dokter bila r<0. Minggu = minggu yang tampil, Bulan = bulan yang tampil.
-const IC2={copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>',wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.3 9.2c.2 2.6 2.5 5 5.4 5.4l1-1.2-1.7-.9-.8.7a4 4 0 0 1-2.4-2.4l.7-.8-.9-1.7z"/></svg>'};
+const IC2={copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>'};
 function schedText(r){const [Y,Mo]=cur.split('-').map(Number),mo=DATA.months[cur],D=mo.d,HRx=mo.h||BH,days=new Date(Y,Mo,0).getDate(),BL=BUL[Mo-1];
  const hr=c=>((HRx.find(x=>x[0]==c)||[])[1]||'');let a=1,b=days,per=`${BL} ${Y}`;
  if(view=='minggu'){const first=(new Date(Y,Mo-1,1).getDay()+6)%7,n=Math.ceil((first+days)/7),k=Math.max(0,Math.min(n-1,curWeek));a=Math.max(1,k*7-first+1);b=Math.min(days,k*7-first+7);per=`Minggu ${k+1} · ${a}${a==b?'':'–'+b} ${BL} ${Y}`}
@@ -128,8 +127,11 @@ function schedText(r){const [Y,Mo]=cur.split('-').map(Number),mo=DATA.months[cur
  return L.join('\n')}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;top:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e2){}x.remove();return ok}}
 async function sendSched(btn,r){if(!cur)return;const t=schedText(r);
- if(btn.dataset.cp=='wa'){const D=DATA.months[cur].d,ph=r>=0&&DATA.phones[D[r].n];let n=ph?String(ph).replace(/\D/g,''):'';if(n.startsWith('0'))n='62'+n.slice(1);open(`https://wa.me/${n}?text=${encodeURIComponent(t)}`,'_blank','noopener');return}
- const ok=await copyText(t),lb=btn.querySelector('b')||btn.querySelector('span:not(.av)')||btn,o=lb.textContent;btn.classList.add('ok');lb.textContent=ok?'Tersalin':'Gagal menyalin';clearTimeout(btn._t);btn._t=setTimeout(()=>{lb.textContent=o;btn.classList.remove('ok')},1600)}
+ const ok=await copyText(t),lb=btn.querySelector('span')||btn;btn.classList.add('ok');lb.textContent=ok?'Tersalin':'Gagal menyalin';clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.classList.remove('ok');renderSend()},1600)}
+// Tombol Salin di bawah jadwal (Minggu dan Bulan): satu dokter bila dipilih, semua dokter bila tidak
+function renderSend(){let el=document.getElementById('sendRow');if(!el){el=document.createElement('div');el.className='sendr';el.id='sendRow';el.innerHTML=`<button type="button" class="sendb" id="sendBtn">${IC2.copy}<span></span></button>`;document.getElementById('grid').after(el);el.firstChild.onclick=()=>sendSched(el.firstChild,sel)}
+ const on=!!cur&&tab=='jadwal'&&(view=='minggu'||view=='bulan');el.hidden=!on;if(!on)return;const b=el.firstChild;if(b.classList.contains('ok'))return;
+ const D=DATA.months[cur].d;b.querySelector('span').textContent=sel>=0&&D[sel]?`Salin jadwal ${nm(D[sel].n)}`:'Salin jadwal semua dokter'}
 // Mode mini (widget): jendela sempit/pendek di komputer, atau ?mini=1. HP (layar sentuh) tidak terpengaruh.
 const miniQ=matchMedia('(pointer:fine) and (max-width:560px), (pointer:fine) and (max-height:460px)');
 const miniP=new URLSearchParams(location.search).get('mini');
@@ -174,8 +176,8 @@ const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const phoneShell=()=>matchMedia('(max-width:699px)').matches;
 const toTop=()=>{const m=document.querySelector('main');if(phoneShell()){if(m.scrollTop)m.scrollTop=0}else if(scrollY)scrollTo(0,0)};
 function fitMo(){const on=tab=='jadwal'&&view=='bulan';document.body.classList.toggle('fit',on);if(!on)return;const el=document.querySelector('#grid .mp,#grid .mo');if(!el)return;toTop();
- const z={s:.9,m:1,l:1.15}[cfg.size]||1,tbE=document.getElementById('tabbar'),bot=getComputedStyle(tbE).position=='fixed'?tbE.getBoundingClientRect().top-12:innerHeight-16,top=el.getBoundingClientRect().top,pad=el.classList.contains('mo')?20:8;
- const av=Math.max(220,(bot-top)/z-pad);el.style.height=av+'px';
+ const z={s:.9,m:1,l:1.15}[cfg.size]||1,tbE=document.getElementById('tabbar'),bot=getComputedStyle(tbE).position=='fixed'?tbE.getBoundingClientRect().top-12:innerHeight-16,top=el.getBoundingClientRect().top,pad=el.classList.contains('mo')?20:8,sr=document.getElementById('sendRow'),srh=sr&&!sr.hidden?sr.offsetHeight+10:0;
+ const av=Math.max(220,(bot-top-srh)/z-pad);el.style.height=av+'px';
  // Layar lebar: baris dokter direnggangkan supaya tabel mengisi tinggi kartu, kartu berhenti di bawah tabel
  if(el.classList.contains('mo')&&matchMedia('(min-width:700px)').matches){const tb=el.querySelector('table'),hd=el.querySelector('thead'),n=el.querySelectorAll('tbody tr').length;if(tb&&hd&&n){
   const sb=el.offsetHeight-el.clientHeight,rh=Math.max(46,Math.min(96,Math.floor((av-hd.offsetHeight-sb-2)/n)));tb.style.setProperty('--rh',rh+'px');tb.classList.toggle('big',rh>=60);
@@ -260,7 +262,7 @@ function render(){
  document.getElementById('pRekap').innerHTML=rk+`<div style="margin-top:22px">${leg}</div>`;
  const wa=n=>{const x=String(n).replace(/\D/g,'');return x.startsWith('0')?'62'+x.slice(1):x};
  document.getElementById('pKontak').innerHTML=ph.length?`<section><p class="lbl">Kontak dokter · ${BUL[M]} ${Y}</p><div class="card kt">${ph.map(p=>`<div class="kr"><span class="av">${esc(ini(p.n))}</span><span class="tx"><b>${esc(nm(p.n))}</b><small>${esc(DATA.phones[p.n])}</small></span><a class="kb" href="tel:${esc(DATA.phones[p.n].replace(/[^\d+]/g,''))}" aria-label="Telepon ${esc(nm(p.n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a><a class="kb wa" href="https://wa.me/${wa(DATA.phones[p.n])}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(nm(p.n))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></a></div>`).join('')}</div></section>`:`<p class="empty" id="kEmpty">${emptyK()}</p>`;
- apply();renderNow();renderMe();renderMini();fitMo();
+ apply();renderNow();renderMe();renderMini();renderSend();fitMo();
  requestAnimationFrame(thumbs);
  if(view=='minggu'){
   const wks=document.getElementById('wks'),cards=[...wks.children],wl=document.getElementById('wl');
@@ -365,13 +367,10 @@ function jpgToPdf(bytes,w,h){const enc=new TextEncoder(),PW=595.28,PH=841.89,s=M
 const dlS=document.createElement('dialog');dlS.className='sheet';dlS.id='dlSheet';dlS.setAttribute('aria-labelledby','dlT');
 const IC={jpg:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20 16l-5-5-8 8.5"/></svg>',pdf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5M9.5 13h5M9.5 16.5h5"/></svg>',share:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v7.5h12V12"/></svg>'};
 const canShareFiles=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]}))}catch(e){return false}})();
-dlS.innerHTML=`<div class="grab"></div><h2><span id="dlT">Unduh atau kirim jadwal</span><button type="button" id="dlX">Tutup</button></h2><p class="dls" id="dlSub"></p><div class="grp" role="group" aria-label="Pilih format">`+
+dlS.innerHTML=`<div class="grab"></div><h2><span id="dlT">Unduh jadwal</span><button type="button" id="dlX">Tutup</button></h2><p class="dls" id="dlSub"></p><div class="grp" role="group" aria-label="Pilih format">`+
  `<button type="button" class="so" data-k="jpg"><span class="av">${IC.jpg}</span><span class="tx"><b>Gambar (JPG)</b><small>Untuk dikirim lewat WhatsApp atau dicetak</small></span></button>`+
  `<button type="button" class="so" data-k="pdf"><span class="av">${IC.pdf}</span><span class="tx"><b>PDF</b><small>Ukuran A4, siap cetak</small></span></button>`+
  (canShareFiles?`<button type="button" class="so" data-k="share"><span class="av">${IC.share}</span><span class="tx"><b>Bagikan</b><small>Kirim gambar langsung ke aplikasi lain</small></span></button>`:'')+
- `</div><p class="lbl dlt">Teks jadwal</p><div class="grp" id="dlTxt" role="group" aria-label="Kirim sebagai teks">`+
- `<button type="button" class="so" data-cp="copy"><span class="av">${IC2.copy}</span><span class="tx"><b>Salin teks</b><small id="dlTs">Untuk ditempel di WhatsApp</small></span></button>`+
- `<button type="button" class="so" data-cp="wa"><span class="av">${IC2.wa}</span><span class="tx"><b>Kirim ke WhatsApp</b><small>Buka WhatsApp dengan teks jadwal</small></span></button>`+
  `</div><p class="dlm" id="dlMsg" aria-live="polite"></p>`;
 document.body.append(dlS);
 const dlClose=()=>dlS.close?dlS.close():dlS.removeAttribute('open');
@@ -380,8 +379,7 @@ function dlTarget(){const [Y,Mo]=cur.split('-').map(Number),ab=BUL[Mo-1].slice(0
  if(view=='minggu'){const first=(new Date(Y,Mo-1,1).getDay()+6)%7,days=new Date(Y,Mo,0).getDate(),n=Math.ceil((first+days)/7),k=Math.max(0,Math.min(n-1,curWeek));
   const a=Math.max(1,k*7-first+1),b=Math.min(days,k*7-first+7);return {only:k,name:`jadwal-jaga-${ab}-${Y}-minggu-${k+1}`,sub:`Minggu ${k+1} · ${a}–${b} ${BUL[Mo-1]} ${Y}`}}
  return {only:null,name:`jadwal-jaga-${ab}-${Y}`,sub:`${BUL[Mo-1]} ${Y} · satu bulan`}}
-dlS.querySelector('#dlTxt').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)sendSched(b,sel)});
-dlBtn.onclick=()=>{if(!cur)return;const t=dlTarget();document.getElementById('dlSub').textContent=t.sub;document.getElementById('dlTs').textContent=sel>=0?`Jadwal ${nm(DATA.months[cur].d[sel].n)}, untuk ditempel di WhatsApp`:'Jadwal semua dokter, untuk ditempel di WhatsApp';document.getElementById('dlMsg').textContent='';dlS.querySelectorAll('.so').forEach(b=>b.disabled=false);dlS.showModal?dlS.showModal():dlS.setAttribute('open','')};
+dlBtn.onclick=()=>{if(!cur)return;const t=dlTarget();document.getElementById('dlSub').textContent=t.sub;document.getElementById('dlMsg').textContent='';dlS.querySelectorAll('.so').forEach(b=>b.disabled=false);dlS.showModal?dlS.showModal():dlS.setAttribute('open','')};
 const save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
 dlS.querySelector('.grp').addEventListener('click',async e=>{const b=e.target.closest('.so');if(!b||b.disabled)return;const k=b.dataset.k,t=dlTarget(),msg=document.getElementById('dlMsg');
  dlS.querySelectorAll('.so').forEach(x=>x.disabled=true);msg.textContent='Menyiapkan…';

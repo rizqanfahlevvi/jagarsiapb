@@ -515,11 +515,12 @@ body.mi-fit main{display:block!important;min-height:0!important;height:auto!impo
 body.mi-fit #mini,body.mi-fit .mi-w,body.mi-fit .mi-w table{flex:none!important}
 .mi-w tbody th,.mi-w tbody td{height:34px}
 .mi-tt b{font-size:16px}.mi-c{padding:9px 11px}.mi-t .mi-r{padding:6px 0}
-/* Salin / kirim jadwal dokter sebagai teks (Minggu dan Bulan) */
-.mcp .mbt{display:flex;gap:8px;flex-wrap:wrap}
-.cpb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 11px;border:0;border-radius:18px;background:var(--tint);color:var(--tintt);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
-.cpb:active{transform:scale(.95)}
-.cpb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.cpb.wa{background:light-dark(#e3f7ea,#12321f);color:light-dark(#137a3a,#5fd68b)}
-.cpb.ok{background:var(--blue);color:#fff}
-#dlSheet .dlt{margin:14px 4px 6px}
+/* Tombol Salin jadwal (teks untuk WhatsApp) di bawah jadwal Minggu dan Bulan */
+.sendr{display:flex;justify-content:center;margin:10px 0 2px}
+.sendr[hidden]{display:none!important}
+.sendb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;max-width:100%;padding:0 18px 0 15px;border:0;border-radius:22px;background:var(--card);color:var(--blue);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 3px #0001;transition:transform .15s,background .2s,color .2s}
+.sendb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sendb:active{transform:scale(.96)}
+.sendb svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sendb.ok{background:var(--blue);color:#fff}
+body:is([data-tab=rekap],[data-tab=kontak]) #sendRow{display:none!important}
